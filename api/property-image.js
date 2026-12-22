@@ -1,3 +1,4 @@
+import {published} from '../lib/supabase.mjs';
 const ORIGIN = 'https://www.dabasingatlan.hu';
 
 function cleanText(value = '') {
@@ -24,33 +25,7 @@ function propertySlug(f, recordId) {
   return `${code}-${descriptive}`.replace(/-+/g, '-');
 }
 
-async function getPublishedProperties() {
-  const token = process.env.AIRTABLE_TOKEN;
-  const baseId = process.env.AIRTABLE_BASE_ID || 'appBXDnRligFAIvCv';
-  const table = process.env.AIRTABLE_PROPERTIES_TABLE || 'tblNJ5etsbiMWAnMZ';
-  if (!token) throw new Error('AIRTABLE_TOKEN is not configured');
-
-  const records = [];
-  let offset = '';
-  do {
-    const qs = new URLSearchParams({ pageSize: '100', filterByFormula: 'AND(LOWER(TRIM({Ingatlan státusza}&""))="aktív",{Publikálva a weboldalon}=1)' });
-    for (const field of ["Ingatlan ID", "Ingatlantípus", "Település", "Cím", "Fotók", "Ingatlan státusza", "Publikálva a weboldalon"]) qs.append('fields[]', field);
-    if (offset) qs.set('offset', offset);
-    const url = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?${qs.toString()}`;
-    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data?.error?.message || 'Airtable request failed');
-    records.push(...(data.records || []));
-    offset = data.offset || '';
-  } while (offset);
-
-  return records.filter(record => {
-    const f = record.fields || {};
-    return String(f['Ingatlan státusza'] || '').trim().toLowerCase() === 'aktív'
-      && f['Publikálva a weboldalon'] === true;
-  });
-}
-
+async function getPublishedProperties(){ return published(); }
 
 function findProperty(records, slug) {
   const normalized = slugify(slug);
@@ -104,7 +79,7 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Length', String(body.byteLength));
     res.setHeader('Content-Disposition', 'inline');
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.status(200).send(Buffer.from(body));
   } catch (error) {
