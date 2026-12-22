@@ -1,43 +1,11 @@
+import {published} from '../lib/supabase.mjs';
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const token = process.env.AIRTABLE_TOKEN;
-  const baseId = process.env.AIRTABLE_BASE_ID || 'appBXDnRligFAIvCv';
-  const table = process.env.AIRTABLE_PROPERTIES_TABLE || 'tblNJ5etsbiMWAnMZ';
-
-  if (!token) {
-    return res.status(500).json({ error: 'AIRTABLE_TOKEN is not configured' });
-  }
-
   try {
-    const records = [];
-    let offset = '';
-
-    do {
-      const params = new URLSearchParams({ pageSize: '100', filterByFormula: 'AND(LOWER(TRIM({Ingatlan státusza}&""))="aktív",{Publikálva a weboldalon}=1)' });
-      for (const field of ["Ingatlan ID","Label","Cím","Település","Ingatlantípus","Eladó / Kiadó","Ár","Alapterület","Telekméret","Szobák száma","Fürdőszobák száma","Leírás","Leírás EN","Leírás DE","Fotók","Alaprajz","Helyszín / térkép","Kiemelt ingatlan","Kizárólagos","Állapot","Építés éve","Emelet","Épület szintjei","Lift","Komfort","Fűtés","Klíma","Fürdő és WC","Ingatlan státusza","Publikálva a weboldalon"]) params.append('fields[]', field);
-      if (offset) params.set('offset', offset);
-
-      const url = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?${params.toString()}`;
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        return res.status(response.status).json({
-          error: 'Airtable request failed',
-          airtable: data?.error || null,
-          message: data?.error?.message || 'Unknown Airtable error',
-          status: response.status
-        });
-      }
-
-      records.push(...(data.records || []));
-      offset = data.offset || '';
-    } while (offset);
+    const records = await published();
     const properties = records
       .filter(record => {
         const f = record.fields || {};
