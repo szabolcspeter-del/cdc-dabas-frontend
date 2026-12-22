@@ -1,4 +1,4 @@
-import {rpc} from '../lib/supabase.mjs';
+import {rpc} from '../lib/supabase.cjs';
 export default async function handler(req,res) {
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
  try{
