@@ -1,3 +1,4 @@
+import {published,signRecords} from '../lib/supabase.mjs';
 const ORIGIN = 'https://www.dabasingatlan.hu';
 
 function getLang(req) {
@@ -114,41 +115,12 @@ function makeDescription(p, lang = 'hu') {
 }
 
 async function getPublishedProperty(slug) {
-  const token = process.env.AIRTABLE_TOKEN;
-  const baseId = process.env.AIRTABLE_BASE_ID || 'appBXDnRligFAIvCv';
-  const table = process.env.AIRTABLE_PROPERTIES_TABLE || 'tblNJ5etsbiMWAnMZ';
-  if (!token) throw new Error('AIRTABLE_TOKEN is not configured');
-
-  const normalized = slugify(slug);
-  const dash = normalized.indexOf('-');
-  const code = dash > 0 ? normalized.slice(0, dash) : normalized;
-  let lookupFormula;
-  if (/^\d+$/.test(code)) {
-    lookupFormula = `{Ingatlan ID}=${Number(code)}`;
-  } else {
-    const safeCode = code.replace(/'/g, "\\'");
-    lookupFormula = `LOWER(TRIM({Label}&""))='${safeCode}'`;
-  }
-
-  const qs = new URLSearchParams({
-    pageSize: '1',
-    filterByFormula: `AND(${lookupFormula},LOWER(TRIM({Ingatlan státusza}&""))="aktív",{Publikálva a weboldalon}=1)`
-  });
-  for (const field of ["Ingatlan ID","Label","Cím","Település","Ingatlantípus","Eladó / Kiadó","Ár","Alapterület","Telekméret","Szobák száma","Fürdőszobák száma","Leírás","Leírás EN","Leírás DE","Fotók","Alaprajz","Helyszín / térkép","Kiemelt ingatlan","Kizárólagos","Állapot","Építés éve","Emelet","Épület szintjei","Lift","Komfort","Fűtés","Klíma","Fürdő és WC","Ingatlan státusza","Publikálva a weboldalon"]) {
-    qs.append('fields[]', field);
-  }
-
-  const url = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?${qs.toString()}`;
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message || 'Airtable request failed');
-
-  const record = (data.records || []).find(item => {
-    const f = item.fields || {};
-    return String(f['Ingatlan státusza'] || '').trim().toLowerCase() === 'aktív'
-      && f['Publikálva a weboldalon'] === true;
-  });
-  return record || null;
+ const records=await published(false);
+ const code=slugify(slug).split('-')[0];
+ const record=findProperty(records,slug)||records.find(r=>/^\d+$/.test(code)?String(r.fields['Ingatlan ID'])===code:slugify(r.fields.Label)===code);
+ if(!record)return null;
+ await signRecords([record]);
+ return record;
 }
 
 function getRequestedSlug(req) {
