@@ -1,4 +1,4 @@
-import {published} from '../lib/supabase.mjs';
+import {published} from '../lib/supabase.cjs';
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
