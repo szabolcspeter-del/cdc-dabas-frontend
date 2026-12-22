@@ -645,16 +645,10 @@ loadProperties();
     const d=new FormData(form);
     btn.disabled=true; btn.textContent=LANG==='en'?"Sending…":LANG==='de'?"Wird gesendet…":"Küldés…";
     status.className="cdc-contact-status"; status.textContent="";
-    const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
     try{
-      const r=await fetch("https://cdc-dabas-email-api.vercel.app/api/send",{
+      const r=await fetch("/api/contact",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          to: ["ildi.kovacs@cdci.hu", "peterkovacsildiko@gmail.com", "szabolcs.peter@gmail.com"],
-          subject:d.get("subject")?"Weboldali érdeklődés – "+d.get("subject"):"Weboldali kapcsolatfelvétel – CDC Dabas",
-          text:"Név: "+d.get("name")+"\nE-mail: "+d.get("email")+"\nTelefon: "+(d.get("phone")||"-")+"\nIngatlan / tárgy: "+(d.get("subject")||"-")+"\n\nÜzenet:\n"+d.get("message"),
-          html:"<h2>Weboldali kapcsolatfelvétel</h2><p><strong>Név:</strong> "+esc(d.get("name"))+"</p><p><strong>E-mail:</strong> "+esc(d.get("email"))+"</p><p><strong>Telefon:</strong> "+esc(d.get("phone")||"-")+"</p><p><strong>Ingatlan / tárgy:</strong> "+esc(d.get("subject")||"-")+"</p><p><strong>Üzenet:</strong><br>"+esc(d.get("message")).replace(/\n/g,"<br>")+"</p>"
-        })
+        body:JSON.stringify({name:d.get("name"), email:d.get("email"), phone:d.get("phone"), subject:d.get("subject"), message:d.get("message"), consent:d.get("consent")==="on"})
       });
       const data=await r.json();
       if(!r.ok)throw new Error(data.error||"Az üzenet küldése nem sikerült.");
