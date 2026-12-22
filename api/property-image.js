@@ -1,4 +1,4 @@
-import {published} from '../lib/supabase.mjs';
+import {published} from '../lib/supabase.cjs';
 const ORIGIN = 'https://www.dabasingatlan.hu';
 
 function cleanText(value = '') {
