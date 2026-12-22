@@ -1,11 +1,20 @@
-import {published} from '../lib/supabase.cjs';
+import {published,signRecords} from '../lib/supabase.cjs';
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const records = await published();
+    const all = await published(false);
+    const id = typeof req.query?.id === 'string' ? req.query.id : '';
+    const records = all.filter(record => {
+      const f=record.fields||{};
+      return String(f['Ingatlan státusza']||'').trim().toLowerCase()==='aktív' && f['Publikálva a weboldalon']===true && (!id || String(record.id)===id);
+    });
+    if(id&&!records.length)return res.status(404).json({error:'Property not found'});
+    // The catalog needs only a cover image; fetch the selected gallery on demand.
+    if(!id)for(const r of records){const f=r.fields||{};if(Array.isArray(f['Fotók']))f['Fotók']=f['Fotók'].slice(0,1);delete f['Alaprajz'];}
+    await signRecords(records,{tolerant:true});
     const properties = records
       .filter(record => {
         const f = record.fields || {};
@@ -47,6 +56,7 @@ export default async function handler(req, res) {
           description: f['Leírás'] || '',
           descriptionEn: f['Leírás EN'] || '',
           descriptionDe: f['Leírás DE'] || '',
+          mediaIncomplete: (Array.isArray(f['Fotók'])&&f['Fotók'].some(x=>x.unavailable))||(Array.isArray(rawPlan)&&rawPlan.some(x=>x.unavailable)),
           photos,
           photo: photos[0] || null,
           floorplan,
@@ -72,7 +82,7 @@ export default async function handler(req, res) {
       });
 
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-    return res.status(200).json({ properties, totalRecords: records.length });
+    return res.status(200).json(id?{property:properties[0]}:{properties, totalRecords: records.length});
   } catch (error) {
     return res.status(500).json({
       error: 'Internal server error',

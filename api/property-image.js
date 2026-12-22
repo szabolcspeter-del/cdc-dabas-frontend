@@ -1,4 +1,4 @@
-import {published} from '../lib/supabase.cjs';
+import {published,signRecords} from '../lib/supabase.cjs';
 const ORIGIN = 'https://www.dabasingatlan.hu';
 
 function cleanText(value = '') {
@@ -25,7 +25,7 @@ function propertySlug(f, recordId) {
   return `${code}-${descriptive}`.replace(/-+/g, '-');
 }
 
-async function getPublishedProperties(){ return published(); }
+async function getPublishedProperties(){ return published(false); }
 
 function findProperty(records, slug) {
   const normalized = slugify(slug);
@@ -56,9 +56,13 @@ export default async function handler(req, res) {
     if (!slug) return res.status(400).send('Missing property slug');
 
     const records = await getPublishedProperties();
-    const record = findProperty(records, slug);
+    const code=slugify(slug).split('-')[0];
+    const record = findProperty(records, slug)||records.find(r=>/^\d+$/.test(code)?String(r.fields['Ingatlan ID'])===code:slugify(r.fields.Label)===code);
     if (!record) return res.status(404).send('Property not found');
 
+    if(Array.isArray(record.fields?.['Fotók']))record.fields['Fotók']=record.fields['Fotók'].slice(0,1);
+    delete record.fields['Alaprajz'];
+    await signRecords([record],{tolerant:true});
     const photos = Array.isArray(record.fields?.['Fotók'])
       ? record.fields['Fotók'].map(x => x?.url || x?.thumbnails?.large?.url).filter(Boolean)
       : [];

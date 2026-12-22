@@ -119,7 +119,8 @@ async function getPublishedProperty(slug) {
  const code=slugify(slug).split('-')[0];
  const record=findProperty(records,slug)||records.find(r=>/^\d+$/.test(code)?String(r.fields['Ingatlan ID'])===code:slugify(r.fields.Label)===code);
  if(!record)return null;
- await signRecords([record]);
+ if(Array.isArray(record.fields?.['Fotók']))record.fields['Fotók']=record.fields['Fotók'].slice(0,1);
+ await signRecords([record],{tolerant:true});
  return record;
 }
 
