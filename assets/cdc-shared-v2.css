@@ -107,8 +107,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .field{min-width:0}.field input,.field select{width:100%;min-width:0;font-size:16px}
  .search-actions .btn{font-size:13px;padding:12px 8px}
  .search .field label{font-size:12px}
- .sort-control{margin:0;flex:1;flex-wrap:wrap}
- .result-tools .btn{font-size:13px;padding:10px}
+ .result-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch;gap:10px}
+ .result-tools .sort-control{position:relative;margin:0;min-width:0;display:block}
+ .result-tools .sort-control label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .result-tools .sort-control select{width:100%;min-width:0;min-height:44px;height:100%;font-size:14px;padding:8px 10px}
+ .result-tools .btn{font-size:13px;padding:8px 10px;min-height:44px;white-space:normal;line-height:1.25}
+ .result-tools #activeFilters{grid-column:1/-1}
  .related-list{grid-template-columns:1fr}.related-list a{display:grid;grid-template-columns:100px 1fr;align-items:center;padding:0}
  .related-photo{grid-row:span 2;height:90px}
  .related-list strong,.related-list span{padding:0 8px}
