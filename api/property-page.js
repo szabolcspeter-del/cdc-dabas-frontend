@@ -1,4 +1,4 @@
-import {published,signRecords} from '../lib/supabase.mjs';
+import {published,signRecords} from '../lib/supabase.cjs';
 const ORIGIN = 'https://www.dabasingatlan.hu';
 
 function getLang(req) {
