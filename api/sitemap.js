@@ -1,12 +1,10 @@
+import {published} from '../lib/supabase.mjs';
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     return res.status(405).send('<?xml version="1.0" encoding="UTF-8"?><error>Method not allowed</error>');
   }
 
-  const token = process.env.AIRTABLE_TOKEN;
-  const baseId = process.env.AIRTABLE_BASE_ID || 'appBXDnRligFAIvCv';
-  const table = process.env.AIRTABLE_PROPERTIES_TABLE || 'tblNJ5etsbiMWAnMZ';
   const origin = 'https://www.dabasingatlan.hu';
 
   const esc = (s = '') => String(s)
@@ -42,25 +40,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
 
   try {
-    if (!token) throw new Error('AIRTABLE_TOKEN is missing');
-
-    const records = [];
-    let offset = '';
-
-    // Read all Airtable pages, not just the first 100 records.
-    do {
-      const qs = new URLSearchParams({ pageSize: '100', filterByFormula: 'AND(LOWER(TRIM({Ingatlan státusza}&""))="aktív",{Publikálva a weboldalon}=1)' });
-      for (const field of ["Ingatlan ID", "Label", "Ingatlantípus", "Település", "Cím", "Módosítás dátuma", "Ingatlan státusza", "Publikálva a weboldalon"]) qs.append('fields[]', field);
-      if (offset) qs.set('offset', offset);
-      const url = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?${qs.toString()}`;
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.error?.message || 'Airtable error');
-      records.push(...(data.records || []));
-      offset = data.offset || '';
-    } while (offset);
+    const records = await published(false);
 
     const urls = [
       { loc: `${origin}/`, priority: '1.0', changefreq: 'daily' },
