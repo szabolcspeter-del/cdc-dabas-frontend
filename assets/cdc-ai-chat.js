@@ -23,7 +23,7 @@ function requestViewing(p){
  show(false);
  const form=document.getElementById('cdc-contact-form');
  form.style.scrollMarginTop='120px';form.scrollIntoView({block:'start'});
- document.getElementById('cdcContactName').focus({preventScroll:true});
+ form.setAttribute('tabindex','-1');form.focus({preventScroll:true});
 }
 const css=`
 #cdc-ai-chat{font-family:inherit;color:#173c33;position:fixed;right:22px;bottom:22px;z-index:1100;line-height:1.45;font-size:15px;text-align:left}

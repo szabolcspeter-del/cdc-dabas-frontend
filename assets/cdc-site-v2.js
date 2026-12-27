@@ -49,7 +49,7 @@ function sortResults(results){const key=document.getElementById('sortProperties'
 function listPath(){return (langPrefix()||'')+'/';}
 function persistSearch(){const q=new URLSearchParams();FILTER_IDS.forEach(id=>{const v=document.getElementById(id).value.trim();if(v)q.set(id,v)});const sort=document.getElementById('sortProperties').value;if(sort)q.set('sort',sort);if(searchActive)q.set('search','1');history.replaceState(null,'',listPath()+(q.size?'?'+q.toString():'')+(searchActive?'#ingatlanok':''));}
 function activeFilters(){const box=document.getElementById('activeFilters');box.replaceChildren();if(!searchActive)return;FILTER_IDS.forEach(id=>{const field=document.getElementById(id);if(!field.value)return;const b=document.createElement('button');b.type='button';b.className='filter-chip';b.textContent=document.querySelector('label[for="'+id+'"]').textContent+': '+(field.tagName==='SELECT'?field.selectedOptions[0].textContent:field.value)+' ×';b.addEventListener('click',()=>{field.value='';filter(false)});box.append(b)});}
-function contactJump(subject){const form=document.getElementById('cdc-contact-form');if(subject)document.getElementById('cdcContactSubject').value=subject;form.scrollIntoView({block:'start'});document.getElementById('cdcContactName').focus({preventScroll:true});}
+function contactJump(subject){const form=document.getElementById('cdc-contact-form');if(subject)document.getElementById('cdcContactSubject').value=subject;form.scrollIntoView({block:'start'});form.setAttribute('tabindex','-1');form.focus({preventScroll:true});}
 function langPrefix(){return LANG==='hu'?'':`/${LANG}`;}
 function localizedPath(path){
   let clean=String(path||'/');
