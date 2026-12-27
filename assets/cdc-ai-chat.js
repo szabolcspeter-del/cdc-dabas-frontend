@@ -6,6 +6,25 @@ hu:{button:'AI asszisztens',title:'CDC Dabas asszisztens',sub:'Ingatlankeresés 
 en:{button:'AI assistant',title:'CDC Dabas assistant',sub:'Property search and customer support',hello:'Welcome! I can help you find a property. What type of home and budget are you looking for?',privacy:'AI generates answers using current listings. OpenAI processes messages. Please do not enter personal information.',suggest:['Houses for sale in Dabas','Properties under HUF 50 million','I want to sell my property'],placeholder:'Type your question…',send:'Send',close:'Close',reset:'New conversation',wait:'The assistant is replying…',error:'The assistant is temporarily unavailable. Please try later or contact our office.',limit:'The chat limit has been reached. Please try later or contact the office.',personal:'Please remove the phone number or email address from your message. You can contact the office below.',call:'Call office',contact:'Contact',detail:'View property',unknown:'Price on request'},
 de:{button:'KI-Assistent',title:'CDC Dabas Assistent',sub:'Immobiliensuche und Kundenservice',hello:'Willkommen! Ich helfe Ihnen bei der Immobiliensuche. Welche Immobilie suchen Sie und wie hoch ist Ihr Budget?',privacy:'KI erstellt Antworten anhand aktueller Angebote. OpenAI verarbeitet die Nachrichten. Bitte geben Sie keine personenbezogenen Daten ein.',suggest:['Häuser zum Verkauf in Dabas','Immobilien unter 50 Mio. HUF','Ich möchte meine Immobilie verkaufen'],placeholder:'Ihre Frage…',send:'Senden',close:'Schließen',reset:'Neues Gespräch',wait:'Der Assistent antwortet…',error:'Der Assistent ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später oder kontaktieren Sie unser Büro.',limit:'Das Chat-Limit ist erreicht. Bitte versuchen Sie es später oder kontaktieren Sie unser Büro.',personal:'Bitte entfernen Sie Telefonnummer oder E-Mail-Adresse aus Ihrer Nachricht. Kontaktieren Sie unser Büro über die Schaltfläche unten.',call:'Büro anrufen',contact:'Kontakt',detail:'Immobilie ansehen',unknown:'Preis auf Anfrage'}
 }[lang];
+const viewing={
+hu:['Megnézném az ingatlant','Megtekintési kérés','Szeretném megtekinteni az alábbi ingatlant. Kérem, keressenek időpont-egyeztetéshez.'],
+en:['Request a viewing','Viewing request','I would like to view this property. Please contact me to arrange a time.'],
+de:['Besichtigung anfragen','Besichtigungsanfrage','Ich möchte diese Immobilie besichtigen. Bitte kontaktieren Sie mich zur Terminvereinbarung.']
+}[lang];
+let lastSubject='',lastMessage='';
+function requestViewing(p){
+ const subject=document.getElementById('cdcContactSubject'),message=document.getElementById('cdcContactMessage');
+ const nextSubject=viewing[1]+' · '+p.type+' · '+p.city+' · '+p.path.split('/').pop().split('-')[0];
+ const nextMessage=viewing[2]+'\nhttps://www.dabasingatlan.hu'+p.path;
+ if(!subject.value.trim()||subject.value===lastSubject){subject.value=nextSubject;lastSubject=nextSubject;}
+ if(!message.value.trim()||message.value===lastMessage){message.value=nextMessage;lastMessage=nextMessage;}
+ else if(!message.value.includes(p.path)){message.value+='\n\n'+nextMessage;}
+ document.getElementById('cdcContactStatus')?.classList.remove('is-visible');
+ show(false);
+ const form=document.getElementById('cdc-contact-form');
+ form.style.scrollMarginTop='120px';form.scrollIntoView({block:'start'});
+ document.getElementById('cdcContactName').focus({preventScroll:true});
+}
 const css=`
 #cdc-ai-chat{font-family:inherit;color:#173c33;position:fixed;right:22px;bottom:22px;z-index:1100;line-height:1.45;font-size:15px;text-align:left}
 #cdc-ai-chat *{box-sizing:border-box}
@@ -25,6 +44,7 @@ const css=`
 #cdc-ai-chat .ai-bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:93%;border-radius:14px;padding:11px 13px;background:#f1f3ee;color:#173c33;align-self:flex-start;text-align:left}
 #cdc-ai-chat .ai-user{background:#174438;color:white;align-self:flex-end}
 #cdc-ai-chat .ai-card{display:block;border:1px solid #d7ddcf;border-radius:12px;background:#fff;padding:11px;color:#12392f}
+#cdc-ai-chat .ai-view{display:block;width:100%;background:#12392f;color:white;border:none;border-radius:10px;padding:11px 8px;font-size:14px;font-weight:700;margin-top:5px}
 #cdc-ai-chat .ai-card strong{display:block;font-size:15px}
 #cdc-ai-chat .ai-card span{display:block;font-size:13px;color:#526357}
 #cdc-ai-chat .ai-card b{display:block;color:#12392f;margin-top:6px}
@@ -55,7 +75,7 @@ function scroll(){feed.scrollTop=feed.scrollHeight;}
 function bubble(text,role){const b=el('div','ai-bubble'+(role==='user'?' ai-user':''),text);feed.append(b);scroll();return b;}
 function begin(){generation++;controller?.abort();controller=null;busy=false;send.disabled=false;messages=[];feed.replaceChildren();bubble(t.hello,'assistant');const quick=el('div','ai-quick');for(const q of t.suggest){const b=el('button','',q);b.type='button';b.addEventListener('click',()=>submit(q));quick.append(b);}feed.append(quick);input.value='';scroll();}
 function show(open){panel.hidden=!open;launch.hidden=open;launch.setAttribute('aria-expanded',String(open));if(open){close.focus();scroll();}else launch.focus();}
-function card(p){if(!p||typeof p.path!=='string'||!/^\/(?:en\/|de\/)?ingatlan\/[a-z0-9-]+$/.test(p.path))return;const a=el('a','ai-card');a.href=p.path;a.append(el('strong','',[p.type,p.city].filter(Boolean).join(' · ')),el('span','',[p.deal,p.areaM2?p.areaM2+' m²':''].filter(Boolean).join(' · ')),el('b','',p.priceHuf?new Intl.NumberFormat(lang==='hu'?'hu-HU':lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:0}).format(p.priceHuf)+(lang==='hu'?' Ft':' HUF')+(/kiad/i.test(p.deal)?(lang==='hu'?' / hó':lang==='de'?' / Monat':' / month'):''):t.unknown),el('span','',t.detail+' →'));feed.append(a);}
+function card(p){if(!p||typeof p.path!=='string'||!/^\/(?:en\/|de\/)?ingatlan\/[a-z0-9-]+$/.test(p.path))return;const a=el('a','ai-card');a.href=p.path;a.append(el('strong','',[p.type,p.city].filter(Boolean).join(' · ')),el('span','',[p.deal,p.areaM2?p.areaM2+' m²':''].filter(Boolean).join(' · ')),el('b','',p.priceHuf?new Intl.NumberFormat(lang==='hu'?'hu-HU':lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:0}).format(p.priceHuf)+(lang==='hu'?' Ft':' HUF')+(/kiad/i.test(p.deal)?(lang==='hu'?' / hó':lang==='de'?' / Monat':' / month'):''):t.unknown),el('span','',t.detail+' →'));const group=el('div','ai-result'),view=el('button','ai-view',viewing[0]);view.type='button';view.addEventListener('click',()=>requestViewing(p));group.append(a,view);feed.append(group);}
 async function submit(value){const q=String(value||'').trim();if(!q||busy||q.length>600)return;feed.querySelector('.ai-quick')?.remove();input.value='';bubble(q,'user');messages.push({role:'user',content:q});busy=true;send.disabled=true;const my=++generation;controller=new AbortController();const loading=bubble(t.wait,'assistant');try{let history=messages.slice(-10);while(history.reduce((n,m)=>n+m.content.length,0)>8500)history.shift();const r=await fetch('https://admin.dabasingatlan.hu/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,messages:history}),credentials:'omit',signal:controller.signal});const data=await r.json();if(my!==generation)return;loading.remove();if(!r.ok||typeof data.answer!=='string'){bubble(data.error==='personal_data'?t.personal:r.status===429?t.limit:t.error,'assistant');messages.pop();return;}bubble(data.answer,'assistant');messages.push({role:'assistant',content:data.answer});if(Array.isArray(data.listings))data.listings.slice(0,3).forEach(card);scroll();}catch(e){if(my===generation){loading.remove();bubble(t.error,'assistant');messages.pop();}}finally{if(my===generation){busy=false;send.disabled=false;controller=null;}}}
 launch.addEventListener('click',()=>show(true));close.addEventListener('click',()=>show(false));reset.addEventListener('click',begin);contact.addEventListener('click',()=>show(false));form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();show(false);}});begin();
 })();
