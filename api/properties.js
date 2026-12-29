@@ -39,6 +39,7 @@ export default async function handler(req, res) {
         return {
           id: record.id,
           ingatlanId: f['Ingatlan ID'] ?? null,
+          createdAt: record.createdTime || f['Létrehozás dátuma copy copy'] || null,
           title: f['Cím'] || '',
           city: f['Település'] || '',
           type: f['Ingatlantípus'] || '',

@@ -45,7 +45,7 @@ let listURL='', returnFocus=null, detailRequest=0, photoState='', fullscreenPhot
 const fmtNum=n=>new Intl.NumberFormat(LANG==='hu'?'hu-HU':LANG==='de'?'de-DE':'en-US',{maximumFractionDigits:2}).format(n);
 function propertyName(p){return [typeLabel(p.type),p.city].filter(Boolean).join(' · ')||T().property;}
 function photoMarkup(url,alt,attrs=''){return url?`<img src="${escapeHtml(safeUrl(url))}" alt="${escapeHtml(alt)}" ${attrs} onerror="this.hidden=true;this.parentElement.classList.add('photo-unavailable')">`:'';}
-function sortResults(results){const key=document.getElementById('sortProperties').value;const value=(p,k)=>Number(p[k])||0;return [...results].sort((a,b)=>{if(key==='low'||key==='high')return (value(a,'price')===0)-(value(b,'price')===0)||(key==='low'?a.price-b.price:b.price-a.price);if(key==='area')return value(b,'area')-value(a,'area');if(key==='recent')return Number(b.isNew)-Number(a.isNew)||value(b,'ingatlanId')-value(a,'ingatlanId');return 0;});}
+function sortResults(results){const key=document.getElementById('sortProperties').value;const value=(p,k)=>Number(p[k])||0;return [...results].sort((a,b)=>{if(key==='low'||key==='high')return (value(a,'price')===0)-(value(b,'price')===0)||(key==='low'?a.price-b.price:b.price-a.price);if(key==='area')return value(b,'area')-value(a,'area');if(key==='recent')return Number(b.isNew)-Number(a.isNew)||value(b,'ingatlanId')-value(a,'ingatlanId');if(!key&&!searchActive){const date=p=>Date.parse(p.createdAt)||0;return date(b)-date(a)||value(b,'ingatlanId')-value(a,'ingatlanId');}return 0;});}
 function listPath(){return (langPrefix()||'')+'/';}
 function persistSearch(){const q=new URLSearchParams();FILTER_IDS.forEach(id=>{const v=document.getElementById(id).value.trim();if(v)q.set(id,v)});const sort=document.getElementById('sortProperties').value;if(sort)q.set('sort',sort);if(searchActive)q.set('search','1');history.replaceState(null,'',listPath()+(q.size?'?'+q.toString():'')+(searchActive?'#ingatlanok':''));}
 function activeFilters(){const box=document.getElementById('activeFilters');box.replaceChildren();if(!searchActive)return;FILTER_IDS.forEach(id=>{const field=document.getElementById(id);if(!field.value)return;const b=document.createElement('button');b.type='button';b.className='filter-chip';b.textContent=document.querySelector('label[for="'+id+'"]').textContent+': '+(field.tagName==='SELECT'?field.selectedOptions[0].textContent:field.value)+' ×';b.addEventListener('click',()=>{field.value='';filter(false)});box.append(b)});}
@@ -437,7 +437,7 @@ nav.addEventListener('click',()=>{nav.classList.remove('mobile-open');menu.setAt
 async function loadProperties(){
   const cards=document.getElementById("cards"); cards.innerHTML=`<p class="muted">${T().loading}</p>`;
   try{
-    const r=await fetch('/api/properties');
+    const r=await fetch('/api/properties?v=5');
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||'API hiba');
     P=data.properties||[];
