@@ -1,0 +1,11 @@
+.cdc-analytics-consent{position:fixed;z-index:10000;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));box-sizing:border-box;background:#fff;color:#203a32;border:1px solid #d5ded8;border-radius:16px;padding:18px 20px;box-shadow:0 12px 48px #102d2450;font-family:inherit;text-align:left;line-height:1.45}
+.cdc-analytics-consent[hidden],.cdc-analytics-consent button[hidden]{display:none!important}
+.cdc-analytics-consent strong{font-size:17px}
+.cdc-analytics-consent p{font-size:13px;margin:6px 0 14px;color:#42534b}
+.cdc-analytics-consent a{color:#174c3d;text-decoration:underline}
+.cdc-analytics-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cdc-analytics-actions button{flex:1;min-width:100px;border:1px solid #245444;background:#fff;color:#214c3e;border-radius:8px;padding:10px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.cdc-analytics-actions button:hover,.cdc-analytics-actions button:focus-visible{background:#e8f1ec;outline:2px solid #b99752;outline-offset:2px}
+[data-analytics-settings]{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer}
+#cdcAnalyticsPrivacy{scroll-margin-top:100px}
+@media(max-width:700px){.cdc-analytics-consent{bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:14px 16px}.modal .cdc-analytics-consent{bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
